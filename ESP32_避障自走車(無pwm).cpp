@@ -143,8 +143,8 @@ void loop() {
   display.showNumberDec(int(distances[0]));
 
   Serial.println("自動");
-  if (dist > 0 && dist < 20) {
-    // 偵測到障礙物，小於 20 cm
+  if (dist > 0 && dist < 50) {
+    // 偵測到障礙物，小於 50 cm
     Serial.println("障礙物! 減速左轉");
     turnLeft(150);   // 左轉，速度降低
     delay(250);      // 左轉一段時間
