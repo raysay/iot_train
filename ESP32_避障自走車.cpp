@@ -14,64 +14,75 @@ byte PIN_DIO = 18;
 TM1637Display display(PIN_CLK, PIN_DIO);
 
 // L298N 引腳定義
-// 馬達A (左側馬達)
-const int IN1 = 26;  // 方向控制
-const int IN2 = 27;  // 方向控制
+// Motor A connections
+int enA = 14;  // ENA pin
+int in1 = 27;  // IN1 pin
+int in2 = 26;  // IN2 pin
 
-// 馬達B (右側馬達)
-const int IN3 = 25;  // 方向控制
-const int IN4 = 33;  // 方向控制
+// Motor B connections
+int enB = 32;  // ENB pin
+int in3 = 25;  // IN3 pin
+int in4 = 33;  // IN4 pin
 
 // PWM 設定
 const int freq = 1000;      // PWM 頻率 1KHz
-const int channelA = 0;     // PWM 通道 A
-const int channelB = 1;     // PWM 通道 B
+const int pwmChannelA = 0;     // PWM 通道 A
+const int pwmChannelB = 1;     // PWM 通道 B
 const int resolution = 8;   // 8-bit 解析度 (0-255)
 
 // 馬達A控制函數
 void motorA(int speed) {
+    
   if (speed > 0) {
     // 正轉
-    digitalWrite(IN1, HIGH);
-    digitalWrite(IN2, LOW);
-    ledcWrite(channelA, speed);
+    digitalWrite(in1, HIGH);
+    digitalWrite(in2, LOW);
+    ledcWrite(enA, speed);
   } else if (speed < 0) {
     // 反轉
-    digitalWrite(IN1, LOW);
-    digitalWrite(IN2, HIGH);
-    ledcWrite(channelA, -speed);
+    digitalWrite(in1, LOW);
+    digitalWrite(in2, HIGH);
+    ledcWrite(enA, -speed);
   } else {
     // 停止
-    digitalWrite(IN1, LOW);
-    digitalWrite(IN2, LOW);
-    ledcWrite(channelA, 0);
+    digitalWrite(in1, LOW);
+    digitalWrite(in2, LOW);
+    ledcWrite(enA, speed);
   }
 }
 
 // 馬達B控制函數
 void motorB(int speed) {
+  
   if (speed > 0) {
     // 正轉
-    digitalWrite(IN3, HIGH);
-    digitalWrite(IN4, LOW);
-    ledcWrite(channelB, speed);
+    digitalWrite(in3, HIGH);
+    digitalWrite(in4, LOW);
+    ledcWrite(enB, speed);
   } else if (speed < 0) {
     // 反轉
-    digitalWrite(IN3, LOW);
-    digitalWrite(IN4, HIGH);
-    ledcWrite(channelB, -speed);
+    digitalWrite(in3, LOW);
+    digitalWrite(in4, HIGH);
+    ledcWrite(enB, -speed);
   } else {
     // 停止
-    digitalWrite(IN3, LOW);
-    digitalWrite(IN4, LOW);
-    ledcWrite(channelB, 0);
+    digitalWrite(in3, LOW);
+    digitalWrite(in4, LOW);
+    ledcWrite(enB, speed);
   }
 }
 
 // 停止所有馬達
 void stopMotors() {
-  motorA(0);
-  motorB(0);
+  // Turn off motors - Initial state
+  digitalWrite(in1, LOW);
+  digitalWrite(in2, LOW);
+  digitalWrite(in3, LOW);
+  digitalWrite(in4, LOW);
+
+  // Set initial PWM duty cycle to 0 (motors off)
+  ledcWrite(enA, 0);
+  ledcWrite(enB, 0);
   Serial.println("馬達停止");
 }
 
@@ -111,14 +122,16 @@ void setup() {
   display.setBrightness(0x09);   //亮度
   
   // 設定引腳模式
-  pinMode(IN1, OUTPUT);
-  pinMode(IN2, OUTPUT);
-  pinMode(IN3, OUTPUT);
-  pinMode(IN4, OUTPUT);
+  pinMode(in1, OUTPUT);
+  pinMode(in2, OUTPUT);
+  pinMode(in3, OUTPUT);
+  pinMode(in4, OUTPUT);
   
   // 設定 PWM
-  ledcSetup(channelA, freq, resolution);
-  ledcSetup(channelB, freq, resolution);
+  ledcSetup(enA, freq, resolution);
+  ledcAttachPin(enA, pwmChannelA);
+  ledcSetup(enB, freq, resolution);
+  ledcAttachPin(enB, pwmChannelB);
   
   // 初始化：停止馬達
   stopMotors();
