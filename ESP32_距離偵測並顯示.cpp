@@ -1,3 +1,7 @@
+//lib_deps=
+//    d03n3rfr1tz3/HC-SR04@^1.1.3
+//    smougenot/TM1637
+
 #include <Arduino.h>
 #include <TM1637Display.h>
 #include <HCSR04.h>
